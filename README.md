@@ -117,3 +117,7 @@ and [Discussions](https://github.com/ali-ulu/levh/discussions).
 ## License
 
 GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later).
+
+---
+
+Built by [Ali Ulu](https://ai-ulu.com) · [ai-ulu.com](https://ai-ulu.com)
