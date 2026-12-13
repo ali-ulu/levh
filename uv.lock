@@ -806,7 +806,7 @@ nvtx = [
 
 [[package]]
 name = "cyclonedx-bom"
-version = "9.0.0"
+version = "9.0.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "chardet" },
@@ -815,9 +815,9 @@ dependencies = [
     { name = "packaging" },
     { name = "pip-requirements-parser" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/13/91/f1a2a75a5dbbada2404de3117f0a0c544727382bc1352013ee1ba15ec015/cyclonedx_bom-9.0.0.tar.gz", hash = "sha256:23394e24ff47bbf4c614e8a7d5ca5e18c64869a091f7e35f3baa2faea2390972", size = 4424455, upload-time = "2026-11-19T14:47:55.549Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/04/10/1bb3a27c78e7508e30a6d444cdb7f059abf6a2579f164884c67fa3a5dd90/cyclonedx_bom-9.0.2.tar.gz", hash = "sha256:0a5ef63f9e22fd68058fa775666cfd5c77b5764911e56f2094f6d0ffad81973d", size = 4432091, upload-time = "2026-12-01T11:49:56.158Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/37/bb/d6867a1222f4db2b7c775b98caf8ac9344ec79be67c7594529f6a62bf9a2/cyclonedx_bom-9.0.0-py3-none-any.whl", hash = "sha256:15ccb78616831688cab1d1ddd5e0ba2e7886cd83462f63d11d1b922f43a294c0", size = 62120, upload-time = "2026-11-19T14:47:53.863Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/e3/742e63a76ab4706305ad030118b008f35a9763d2f94d3679ba6fccf6104b/cyclonedx_bom-9.0.2-py3-none-any.whl", hash = "sha256:80db0bba11a2dcfdabd7383e374ad3b0aab9d359bb107ff12dd0e8da85bd2398", size = 62388, upload-time = "2026-12-01T11:49:54.342Z" },
 ]
 
 [[package]]
@@ -1521,7 +1521,7 @@ requires-dist = [
     { name = "build", marker = "extra == 'dev'" },
     { name = "cryptography", specifier = ">=42" },
     { name = "cryptography", marker = "extra == 'secure'", specifier = ">=42" },
-    { name = "cyclonedx-bom", marker = "extra == 'dev'", specifier = "==9.0.0" },
+    { name = "cyclonedx-bom", marker = "extra == 'dev'", specifier = "==9.0.2" },
     { name = "diff-cover", marker = "extra == 'dev'", specifier = ">=9.0" },
     { name = "dnspython", specifier = ">=2.9.2" },
     { name = "fastapi", specifier = ">=0.115" },
