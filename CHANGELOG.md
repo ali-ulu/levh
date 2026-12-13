@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### test: stop the briefing suite from failing across utc midnight
+
+- `tests/test_briefing.py`, `tests/test_decisions.py` and `tests/test_meeting_prep.py` captured `datetime.now()` once at import and reused it for every "today" assertion. A CI run that started before 00:00 UTC and executed the assertions after it failed four briefing tests on `main` (the store's clock had rolled over, the module constant had not). The three modules now read the clock at each call.
+
 ### fix: make the read-only MCP profile stop writing
 
 - `read_only` was enforced at the tool dispatcher, but two writes happened *below* it, inside allowed read tools: every `recall_memory` / `ask_memory` inserted a `recall_log` row (and pruned older ones), and the freshness-required graph reads — `memory_trust`, `list_low_trust_memories`, `list_conflict_candidates`, `list_entities`, `about_entity` — rebuilt the entity, trust and conflict tables. `MemoryEngine.read_only` is now set from the resolved profile, and all three effects (recall-log row, derived-state rebuild, reinforcement) are suppressed, so a `read_only` session leaves the store byte-for-byte unchanged. The profile's own tests now measure that on the database with a SQL write spy, not on the advertised tool list.

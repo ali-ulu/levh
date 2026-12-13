@@ -15,11 +15,12 @@ os.environ["EMBEDDER_MODE"] = "hash"
 
 from server.core.memory_engine import MemoryEngine
 
-NOW = datetime.now(timezone.utc)
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 def iso_in(days: int, hour: int = 14) -> str:
-    dt = NOW + timedelta(days=days)
+    dt = _now() + timedelta(days=days)
     return dt.replace(hour=hour, minute=0, second=0, microsecond=0).isoformat()
 
 

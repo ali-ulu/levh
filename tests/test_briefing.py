@@ -15,13 +15,19 @@ os.environ["EMBEDDER_MODE"] = "hash"
 
 from server.core.memory_engine import MemoryEngine
 
-NOW = datetime.now(timezone.utc)
-TODAY = NOW.date().isoformat()
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _today() -> str:
+    return _now().date().isoformat()
+
+
 OLD_ACCESSED = "2020-01-01T00:00:00+00:00"
 
 
 def iso_days_ago(n: int, hour: int = 9, minute: int = 0) -> str:
-    dt = NOW - timedelta(days=n)
+    dt = _now() - timedelta(days=n)
     return dt.replace(hour=hour, minute=minute, second=0, microsecond=0).isoformat()
 
 
@@ -48,9 +54,9 @@ async def test_briefing_today_includes_events_today_with_parsed_time(engine):
     today_mem = await engine.store(
         content="Team standup: discuss Q3 roadmap",
         memory_type="episodic",
-        metadata={"captured_at": f"{TODAY}T09:30:00+00:00"},
+        metadata={"captured_at": f"{_today()}T09:30:00+00:00"},
     )
-    other_day = (NOW - timedelta(days=3)).date().isoformat()
+    other_day = (_now() - timedelta(days=3)).date().isoformat()
     await engine.store(
         content="Old planning meeting",
         memory_type="episodic",
@@ -73,12 +79,12 @@ async def test_briefing_today_sorted_by_time_ascending_empty_last(engine):
     late = await engine.store(
         content="Afternoon review",
         memory_type="episodic",
-        metadata={"captured_at": f"{TODAY}T15:00:00+00:00"},
+        metadata={"captured_at": f"{_today()}T15:00:00+00:00"},
     )
     early = await engine.store(
         content="Morning sync",
         memory_type="episodic",
-        metadata={"captured_at": f"{TODAY}T08:00:00+00:00"},
+        metadata={"captured_at": f"{_today()}T08:00:00+00:00"},
     )
     # created_at defaults to "now" (today) with no captured_at -> empty time,
     # must sort last regardless of insertion order.
@@ -92,7 +98,7 @@ async def test_briefing_today_sorted_by_time_ascending_empty_last(engine):
 
 @pytest.mark.asyncio
 async def test_briefing_today_empty_when_nothing_today(engine):
-    other_day = (NOW - timedelta(days=5)).date().isoformat()
+    other_day = (_now() - timedelta(days=5)).date().isoformat()
     await engine.store(
         content="Not today",
         memory_type="episodic",
@@ -130,7 +136,7 @@ async def test_briefing_commitments_detects_markers_and_extracts_sentence(engine
     en_item = next(c for c in result["commitments"] if c["id"] == commit_en.id)
     assert en_item["text"] == "I'll send the report to the team tomorrow"
     assert en_item["source"] == commit_en.source
-    assert en_item["date"] == TODAY
+    assert en_item["date"] == _today()
 
     tr_item = next(c for c in result["commitments"] if c["id"] == commit_tr.id)
     assert "göndereceğim" in tr_item["text"] or "takip" in tr_item["text"]
@@ -348,7 +354,7 @@ async def test_briefing_mcp_tool_formats_digest(engine):
     await engine.store(
         content="Kickoff call",
         memory_type="episodic",
-        metadata={"captured_at": f"{TODAY}T10:00:00+00:00"},
+        metadata={"captured_at": f"{_today()}T10:00:00+00:00"},
     )
     await engine.store(content="I'll draft the agenda.", memory_type="episodic")
     faded = await engine.store(content="Ancient trivia", memory_type="episodic")
