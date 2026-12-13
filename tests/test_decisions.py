@@ -15,12 +15,16 @@ os.environ["EMBEDDER_MODE"] = "hash"
 
 from server.core.memory_engine import MemoryEngine
 
-NOW = datetime.now(timezone.utc)
-TODAY = NOW.date().isoformat()
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _today() -> str:
+    return _now().date().isoformat()
 
 
 def iso_days_ago(n: int, hour: int = 9) -> str:
-    dt = NOW - timedelta(days=n)
+    dt = _now() - timedelta(days=n)
     return dt.replace(hour=hour, minute=0, second=0, microsecond=0).isoformat()
 
 
@@ -62,7 +66,7 @@ async def test_detects_english_and_turkish_decisions(engine):
 
     en_item = next(d for d in decisions if d["id"] == en.id)
     assert en_item["text"] == "We decided to migrate to Postgres"
-    assert en_item["date"] == TODAY
+    assert en_item["date"] == _today()
 
 
 @pytest.mark.asyncio
