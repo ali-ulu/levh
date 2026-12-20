@@ -90,12 +90,18 @@ def cmd_continue(args: argparse.Namespace) -> int:
             # side events; recording them is what makes the brief count a
             # measurement (#378).
             channel = "session_hook" if getattr(args, "if_any", False) else "cli"
+            include_projects = [
+                p.strip()
+                for p in (getattr(args, "include_project", None) or [])
+                if p and p.strip()
+            ]
             return await engine.emit_continuity_brief(
                 channel=channel,
                 task=args.task or None,
                 project=project or None,
                 limit=args.limit,
                 since=args.since or None,
+                include_projects=include_projects or None,
             )
         finally:
             await engine.shutdown()

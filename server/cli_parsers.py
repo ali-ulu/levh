@@ -315,6 +315,12 @@ def _add_continuation_commands(sub: argparse._SubParsersAction) -> None:
     continue_p = sub.add_parser("continue", help="Show context to resume work (session DNA)")
     continue_p.add_argument("task", nargs="?", default="", help="Task/query to find relevant context")
     continue_p.add_argument("--project", type=str, default="", help="Project filter (default: git repo name)")
+    continue_p.add_argument(
+        "--include-project",
+        action="append",
+        default=[],
+        help="Also include pinned rules/notes from this project (repeatable)",
+    )
     continue_p.add_argument("--limit", type=int, default=5, help="Max sessions to consider")
     continue_p.add_argument("--since", type=str, default="", help="Only consider sessions since ISO date (e.g. 2026-01-01)")
     continue_p.add_argument(
