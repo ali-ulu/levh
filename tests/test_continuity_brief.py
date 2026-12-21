@@ -73,3 +73,47 @@ async def test_checkpoint_section_respects_project_filter(engine):
     brief = await engine.get_continuity_context(project="huqan")
 
     assert "levh side checkpoint" not in brief
+
+
+@pytest.mark.asyncio
+async def test_pinned_note_is_not_truncated_at_160_chars(engine):
+    tail = "TAIL_MARKER_PRESERVED_IN_FULL"
+    long_note = ("Pinned architecture fact " * 10) + tail
+    assert len(long_note) > 200
+    await engine.store(content=long_note, pinned=True, memory_type="episodic", project="huqan")
+
+    brief = await engine.get_continuity_context(project="huqan")
+
+    assert "Always Remember (pinned):" in brief
+    assert tail in brief
+
+
+@pytest.mark.asyncio
+async def test_include_projects_merges_extra_pinned_without_unpinned_noise(engine):
+    await engine.store(
+        content="Project-specific pin", pinned=True, memory_type="episodic", project="app-a"
+    )
+    await engine.store(
+        content="Global standing pin", pinned=True, memory_type="episodic", project="global"
+    )
+    await engine.store(
+        content="Global unpinned chatter", pinned=False, memory_type="episodic", project="global"
+    )
+
+    brief = await engine.get_continuity_context(project="app-a", include_projects=["global", "app-a"])
+
+    assert "Project-specific pin" in brief
+    assert "Global standing pin" in brief
+    assert "Global unpinned chatter" not in brief
+    assert brief.count("Project-specific pin") == 1
+
+
+def test_continue_cli_parses_repeatable_include_project():
+    from server.cli_parsers import build_parser
+
+    parser, _ = build_parser("levh")
+    args = parser.parse_args(
+        ["continue", "--project", "app-a", "--include-project", "global", "--include-project", "shared"]
+    )
+    assert args.project == "app-a"
+    assert args.include_project == ["global", "shared"]

@@ -60,6 +60,7 @@ class MemoryContinuityMixin:
         project: str | None = None,
         limit: int = 5,
         since: str | None = None,
+        include_projects: list[str] | None = None,
     ) -> dict:
         """The continuity brief's ingredients, structured.
 
@@ -118,6 +119,18 @@ class MemoryContinuityMixin:
         # Pinned context: rules and notes come from the pin flag rather than
         # from keyword guessing, same as the text brief.
         pinned = [m for m in recent_memories if m.pinned]
+        if project and include_projects:
+            seen_pinned = {m.id for m in pinned}
+            for extra_project in include_projects:
+                if not extra_project or extra_project == project:
+                    continue
+                extra_pinned = await self.episodic.search(
+                    project=extra_project, pinned=True, limit=50
+                )
+                for m in extra_pinned:
+                    if m.id not in seen_pinned:
+                        seen_pinned.add(m.id)
+                        pinned.append(m)
         rules = [m for m in pinned if RULE_TAG in (m.tags or [])]
         notes = [m for m in pinned if RULE_TAG not in (m.tags or [])]
 
@@ -271,6 +284,7 @@ class MemoryContinuityMixin:
         project: str | None = None,
         limit: int = 5,
         since: str | None = None,
+        include_projects: list[str] | None = None,
     ) -> str:
         """Synthesize a continuity brief from recent sessions and memories.
 
@@ -282,7 +296,11 @@ class MemoryContinuityMixin:
         :meth:`emit_continuity_brief`, which is what records the hand-off.
         """
         signals = await self.get_continuity_signals(
-            task=task, project=project, limit=limit, since=since
+            task=task,
+            project=project,
+            limit=limit,
+            since=since,
+            include_projects=include_projects,
         )
         return self._render_brief(signals, task)
 
@@ -294,6 +312,7 @@ class MemoryContinuityMixin:
         limit: int = 5,
         since: str | None = None,
         session_id: str | None = None,
+        include_projects: list[str] | None = None,
     ) -> str:
         """Build the brief AND record that it was handed out (#378).
 
@@ -313,7 +332,11 @@ class MemoryContinuityMixin:
         Returns the brief text so the emitter can print or serve it.
         """
         signals = await self.get_continuity_signals(
-            task=task, project=project, limit=limit, since=since
+            task=task,
+            project=project,
+            limit=limit,
+            since=since,
+            include_projects=include_projects,
         )
         text = self._render_brief(signals, task)
         await self.record_brief_emission(
@@ -381,7 +404,7 @@ class MemoryContinuityMixin:
         if notes:
             lines.append("Always Remember (pinned):")
             for n in notes[:10]:
-                snippet = n.content.strip().replace("\n", " ")[:160]
+                snippet = " ".join(n.content.strip().splitlines())
                 lines.append(f"  - {snippet}")
             lines.append("")
 
